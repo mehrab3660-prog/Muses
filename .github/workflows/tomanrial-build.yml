@@ -1,0 +1,65 @@
+name: Build unsigned IPA for TomanRial
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "tomanrial-build/*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: TomanRial
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Verify number-to-words (Persian)
+        run: |
+          mkdir -p build-tests
+          swiftc TomanRial/PersianNumber.swift Tests/main.swift -o build-tests/verify
+          ./build-tests/verify
+
+      - name: Build app (unsigned, for re-signing)
+        run: |
+          xcodebuild -project TomanRial.xcodeproj \
+            -scheme TomanRial \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r "DerivedData/Build/Products/Release-iphoneos/TomanRial.app" Payload/
+          zip -r TomanRial-unsigned.ipa Payload
+          ls -lh TomanRial-unsigned.ipa
+          unzip -l TomanRial-unsigned.ipa | head -30
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TomanRial-unsigned-ipa
+          path: TomanRial/TomanRial-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Publish IPA as release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tomanrial-latest
+          name: TomanRial latest IPA
+          prerelease: true
+          make_latest: false
+          files: TomanRial/TomanRial-unsigned.ipa
+          body: "Unsigned IPA of «تومان به ریال» built from ${{ github.sha }}"
