@@ -6,6 +6,9 @@ on:
     tags:
       - "ios-build/*"
 
+permissions:
+  contents: write
+
 jobs:
   build-ipa:
     runs-on: macos-15
@@ -41,3 +44,13 @@ jobs:
           name: DiscountApp-unsigned-ipa
           path: DiscountApp-unsigned.ipa
           if-no-files-found: error
+
+      - name: Publish IPA as release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ipa-latest
+          name: DiscountApp latest IPA
+          prerelease: true
+          make_latest: false
+          files: DiscountApp-unsigned.ipa
+          body: "Unsigned IPA built from ${{ github.sha }}"
