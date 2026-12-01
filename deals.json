@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-01T18:29:10+03:30",
+ "updatedAt": "2026-12-01T18:41:29+03:30",
  "source": "Digikala incredible offers API",
  "currency": "toman",
  "deals": [
@@ -164,22 +164,6 @@
    "source": "digikala-api"
   },
   {
-   "id": "dk-7473983",
-   "title": "قرص ویتامین ث 1000 یورویتال بسته 60 عددی",
-   "storeId": "digikala",
-   "category": "beauty",
-   "oldPrice": 814000,
-   "newPrice": 284900,
-   "code": null,
-   "expiryDays": 1,
-   "expiry": null,
-   "url": "https://www.digikala.com/product/dkp-7473983/",
-   "imageURL": "https://dkstatics-public.digikala.com/digikala-products/495c2a599ab8b676f9b70f56d36d07519620a122_1641298495.jpg?x-oss-process=image/resize,m_lfit,h_600,w_600/quality,q_85",
-   "isFeatured": false,
-   "discountPercent": 65,
-   "source": "digikala-api"
-  },
-  {
    "id": "dk-12565176",
    "title": "قرص ویتامین ب کمپلکس یوروویتال بسته 60 عددی",
    "storeId": "digikala",
@@ -305,6 +289,38 @@
    "imageURL": "https://dkstatics-public.digikala.com/digikala-products/f41a0ede70ef6169a13705250f1a886ca9022285_1669109294.jpg?x-oss-process=image/resize,m_lfit,h_600,w_600/quality,q_85",
    "isFeatured": false,
    "discountPercent": 55,
+   "source": "digikala-api"
+  },
+  {
+   "id": "dk-715152",
+   "title": "کرم ضدآفتاب و ضدلک بی‌رنگ لافارر مدل SPF50، مناسب پوست‌های چرب، حجم 40 میلی‌لیتر",
+   "storeId": "digikala",
+   "category": "beauty",
+   "oldPrice": 1795000,
+   "newPrice": 897500,
+   "code": null,
+   "expiryDays": 0,
+   "expiry": "2026-12-01T23:59:00+03:30",
+   "url": "https://www.digikala.com/product/dkp-715152/",
+   "imageURL": "https://dkstatics-public.digikala.com/digikala-products/b813c6c0f16731e400ee1362ce103accf246bfce_1669110838.jpg?x-oss-process=image/resize,m_lfit,h_600,w_600/quality,q_85",
+   "isFeatured": false,
+   "discountPercent": 50,
+   "source": "digikala-api"
+  },
+  {
+   "id": "dk-6871044",
+   "title": "عسل عروسکی ممتاز خوانسار - 370 گرم بسته 12 عددی",
+   "storeId": "digikala",
+   "category": "supermarket",
+   "oldPrice": 8160000,
+   "newPrice": 4080000,
+   "code": null,
+   "expiryDays": 1,
+   "expiry": null,
+   "url": "https://www.digikala.com/product/dkp-6871044/",
+   "imageURL": "https://dkstatics-public.digikala.com/digikala-products/f6e82074d9f624f92bcef63bbc594838d31ff7cf_1635409644.jpg?x-oss-process=image/resize,m_lfit,h_600,w_600/quality,q_85",
+   "isFeatured": false,
+   "discountPercent": 50,
    "source": "digikala-api"
   },
   {
@@ -625,22 +641,6 @@
    "imageURL": "https://dkstatics-public.digikala.com/digikala-products/d5ef6ea65e38b2e4e025eef7852a5f34bf914493_1726389410.jpg?x-oss-process=image/resize,m_lfit,h_600,w_600/quality,q_85",
    "isFeatured": false,
    "discountPercent": 10,
-   "source": "digikala-api"
-  },
-  {
-   "id": "dk-18991772",
-   "title": "لپ‌تاپ لنوو مدل IdeaPad 1 15IJL7 با پردازنده Celeron N4500، رم DDR4 8GB با فرکانس 2933MHz، حافظه SSD با ظرفیت 256GB، نمایشگر 15.6 اینچ TN با وضوح Full HD",
-   "storeId": "digikala",
-   "category": "digital",
-   "oldPrice": 95441000,
-   "newPrice": 87000000,
-   "code": null,
-   "expiryDays": 0,
-   "expiry": "2026-12-01T23:59:00+03:30",
-   "url": "https://www.digikala.com/product/dkp-18991772/",
-   "imageURL": "https://dkstatics-public.digikala.com/digikala-products/509ef6a33068c0d055e624baf07569faa72ea082_1786538650.jpg?x-oss-process=image/resize,m_lfit,h_600,w_600/quality,q_85",
-   "isFeatured": false,
-   "discountPercent": 9,
    "source": "digikala-api"
   }
  ]
