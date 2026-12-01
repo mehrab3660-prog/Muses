@@ -63,13 +63,19 @@ struct Deal: Identifiable, Hashable, Codable {
     let code: String?
     let expiryDays: Int
     let url: String
-    let imageURL: String? = nil
+    var imageURL: String? = nil
     let isFeatured: Bool
 
     var storeName: String { Store.name(for: storeId) }
 
     /// The link the card opens: a product search URL, never just a homepage.
-    var productURL: URL? { URL(string: url) }
+    var productURL: URL? {
+        var s = url.trimmingCharacters(in: .whitespacesAndNewlines)
+        if s.isEmpty { return nil }
+        if !s.hasPrefix("http://") && !s.hasPrefix("https://") { s = "https://" + s }
+        if let u = URL(string: s) { return u }
+        return s.addingPercentEncoding(withAllowedCharacters: .urlFragmentAllowed).flatMap { URL(string: $0) }
+    }
     var productImageURL: URL? { imageURL.flatMap { URL(string: $0) } }
 
     var discountPercent: Int {

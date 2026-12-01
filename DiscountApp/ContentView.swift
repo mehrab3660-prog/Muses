@@ -109,8 +109,8 @@ struct DealCardView: View {
                     .buttonStyle(.bordered)
                 }
                 Spacer()
-                if let url = URL(string: deal.url) {
-                    Link("مشاهده محصول", destination: url)
+                if let url = deal.productURL {
+                    Link("خرید از سایت", destination: url)
                         .font(.subheadline.bold())
                         .padding(.horizontal, 14).padding(.vertical, 8)
                         .background(Color.blue)
