@@ -3,6 +3,7 @@ import Foundation
 import Spleeter
 
 enum SplitMode: String, CaseIterable, Identifiable {
+    case full
     case two
     case four
 
@@ -10,6 +11,7 @@ enum SplitMode: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
+        case .full: "کل آهنگ"
         case .two: "خواننده / موزیک"
         case .four: "۴ بخش"
         }
@@ -17,6 +19,7 @@ enum SplitMode: String, CaseIterable, Identifiable {
 
     var detail: String {
         switch self {
+        case .full: "صدای کامل کلیپ، بدون تفکیک"
         case .two: "صدای خواننده و موزیک بی‌کلام"
         case .four: "خواننده، درامز، بیس و سایر سازها"
         }
@@ -24,6 +27,7 @@ enum SplitMode: String, CaseIterable, Identifiable {
 
     var modelName: String {
         switch self {
+        case .full: ""
         case .two: "Spleeter2Model"
         case .four: "Spleeter4Model"
         }
@@ -32,6 +36,7 @@ enum SplitMode: String, CaseIterable, Identifiable {
     /// Stem kinds in the model's output order.
     var stems: [StemKind] {
         switch self {
+        case .full: [.song]
         case .two: [.vocals, .instruments]
         case .four: [.vocals, .drums, .bass, .other]
         }
@@ -39,10 +44,11 @@ enum SplitMode: String, CaseIterable, Identifiable {
 }
 
 enum StemKind: String, CaseIterable {
-    case vocals, instruments, drums, bass, other
+    case song, vocals, instruments, drums, bass, other
 
     var title: String {
         switch self {
+        case .song: "آهنگ کامل"
         case .vocals: "خواننده"
         case .instruments: "موزیک (بی‌کلام)"
         case .drums: "درامز"
@@ -53,6 +59,7 @@ enum StemKind: String, CaseIterable {
 
     var fileTag: String {
         switch self {
+        case .song: "آهنگ"
         case .vocals: "خواننده"
         case .instruments: "موزیک"
         case .drums: "درامز"
@@ -63,6 +70,7 @@ enum StemKind: String, CaseIterable {
 
     var symbol: String {
         switch self {
+        case .song: "music.note"
         case .vocals: "music.mic"
         case .instruments: "pianokeys"
         case .drums: "circle.hexagongrid.fill"
@@ -131,6 +139,8 @@ enum SeparationEngine {
             throw AppError.modelMissing
         }
         switch mode {
+        case .full:
+            return
         case .two:
             let separator = try AudioSeparator2(modelURL: modelURL)
             try await separate(with: separator, input: input, outputs: outputs, progress: progress)
@@ -173,6 +183,28 @@ enum SeparationEngine {
             position += window
             index += 1
             progress(index, total)
+        }
+    }
+}
+
+enum FullSongExporter {
+    /// Exports the clip's whole audio track (singer + music together) as an AAC .m4a file.
+    static func export(from source: URL, to destination: URL) async throws {
+        let asset = AVURLAsset(url: source)
+        try? FileManager.default.removeItem(at: destination)
+        guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetAppleM4A) else {
+            throw AppError.unsupported
+        }
+        session.outputURL = destination
+        session.outputFileType = .m4a
+        await withTaskCancellationHandler {
+            await session.export()
+        } onCancel: {
+            session.cancelExport()
+        }
+        try Task.checkCancellation()
+        if session.status != .completed {
+            throw session.error ?? AppError.readFailed
         }
     }
 }

@@ -23,7 +23,7 @@ enum SplitPhase: Equatable {
 @MainActor
 final class SplitViewModel: ObservableObject {
     @Published var source: SourceClip?
-    @Published var mode: SplitMode = .two
+    @Published var mode: SplitMode = .full
     @Published var phase: SplitPhase = .idle
     @Published var sessions: [SplitSession] = []
     @Published var isLoadingSource = false
@@ -134,6 +134,35 @@ final class SplitViewModel: ObservableObject {
         UIApplication.shared.isIdleTimerDisabled = true
         backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "separate") { [weak self] in
             Task { @MainActor in self?.endBackground() }
+        }
+
+        if mode == .full {
+            task = Task {
+                var folder: URL?
+                do {
+                    phase = .extracting(0)
+                    let sessionFolder = try Library.newSessionFolder(base: source.name)
+                    folder = sessionFolder
+                    let out = sessionFolder.appendingPathComponent("\(Library.safeName(source.name)) - \(StemKind.song.fileTag).m4a")
+                    try await FullSongExporter.export(from: source.url, to: out)
+                    refreshLibrary()
+                    if let session = Library.load(folder: sessionFolder) {
+                        phase = .finished(session)
+                    } else {
+                        phase = .failed(AppError.emptyAudio.errorDescription ?? "")
+                    }
+                } catch {
+                    if let folder { try? FileManager.default.removeItem(at: folder) }
+                    refreshLibrary()
+                    if error is CancellationError || Task.isCancelled {
+                        phase = .idle
+                    } else {
+                        phase = .failed(AppError.friendly(error))
+                    }
+                }
+                endBackground()
+            }
+            return
         }
 
         task = Task {

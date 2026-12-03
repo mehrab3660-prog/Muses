@@ -125,7 +125,7 @@ struct ContentView: View {
 
     private var modeCard: some View {
         Card {
-            Text("۲. نوع جداسازی")
+            Text("۲. چی می‌خوای؟")
                 .font(.vazir(15, bold: true))
             HStack(spacing: 10) {
                 ForEach(SplitMode.allCases) { mode in
@@ -159,7 +159,7 @@ struct ContentView: View {
                 } label: {
                     HStack {
                         Image(systemName: "wand.and.stars")
-                        Text("شروع جداسازی").font(.vazir(16, bold: true))
+                        Text(model.mode == .full ? "استخراج آهنگ" : "شروع جداسازی").font(.vazir(16, bold: true))
                     }
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
