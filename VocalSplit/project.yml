@@ -1,0 +1,44 @@
+name: VocalSplit
+
+options:
+  developmentLanguage: fa
+  deploymentTarget:
+    iOS: "18.0"
+
+packages:
+  SwiftSpleeter:
+    url: https://github.com/jiyimeta/swift-spleeter
+    from: "0.4.0"
+
+targets:
+  VocalSplit:
+    type: application
+    platform: iOS
+    settings:
+      base:
+        INFOPLIST_FILE: VocalSplit/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.parehsarsabz.vocalsplit
+        PRODUCT_NAME: VocalSplit
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ARCHS: arm64
+        ENABLE_BITCODE: NO
+        GENERATE_INFOPLIST_FILE: NO
+    sources:
+      - path: VocalSplit
+        excludes:
+          - Info.plist
+          - "Fonts/*.txt"
+      - path: Models/Spleeter2Model.mlmodelc
+        type: folder
+        buildPhase: resources
+      - path: Models/Spleeter4Model.mlmodelc
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: SwiftSpleeter
+        product: Spleeter

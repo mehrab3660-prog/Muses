@@ -1,0 +1,89 @@
+name: Build unsigned IPA for VocalSplit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "VocalSplit/**"
+      - ".github/workflows/vocalsplit-build.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vocalsplit-build
+  cancel-in-progress: true
+
+env:
+  SPLEETER_MODELS_URL: https://github.com/jiyimeta/swift-spleeter/releases/download/0.4.0
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: VocalSplit
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen || brew upgrade xcodegen || true
+
+      - name: Download Spleeter Core ML models (2- and 4-stem, swift-spleeter 0.4.0)
+        run: |
+          mkdir -p Models
+          for m in Spleeter2Model Spleeter4Model; do
+            curl -fsSL --retry 3 -o "Models/$m.mlmodelc.zip" "$SPLEETER_MODELS_URL/$m.mlmodelc.zip"
+            unzip -q -o "Models/$m.mlmodelc.zip" -d Models
+            rm "Models/$m.mlmodelc.zip"
+          done
+          du -sh Models/*
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build app (unsigned, for re-signing)
+        run: |
+          set -o pipefail
+          xcodebuild -project VocalSplit.xcodeproj \
+            -scheme VocalSplit \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath DerivedData \
+            -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" | tee build.log | grep -E "error:|warning: unable|BUILD (SUCCEEDED|FAILED)" || true
+          test -d "DerivedData/Build/Products/Release-iphoneos/VocalSplit.app"
+
+      - name: Show build errors
+        if: failure()
+        run: grep -E "error:" build.log | head -80 || tail -100 build.log
+
+      - name: Package IPA
+        run: |
+          APP="DerivedData/Build/Products/Release-iphoneos/VocalSplit.app"
+          ls "$APP"
+          test -d "$APP/Spleeter2Model.mlmodelc"
+          test -d "$APP/Spleeter4Model.mlmodelc"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry VocalSplit-unsigned.ipa Payload
+          ls -lh VocalSplit-unsigned.ipa
+          unzip -l VocalSplit-unsigned.ipa | head -40
+
+      - name: Publish IPA as release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: vocalsplit-latest
+          name: VocalSplit latest IPA
+          prerelease: true
+          make_latest: false
+          files: VocalSplit/VocalSplit-unsigned.ipa
+          body: "Unsigned IPA of «صداجدا» (VocalSplit) built from ${{ github.sha }}. Models: Spleeter 2-stem + 4-stem (swift-spleeter 0.4.0). iOS 18+."
