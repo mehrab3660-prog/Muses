@@ -1,0 +1,70 @@
+name: Build unsigned IPA for Kojam
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Kojam/**"
+      - ".github/workflows/kojam-build.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kojam-build
+  cancel-in-progress: true
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: Kojam
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen || brew upgrade xcodegen || true
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build app (unsigned, for re-signing)
+        run: |
+          set -o pipefail
+          xcodebuild -project Kojam.xcodeproj \
+            -scheme Kojam \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" | tee build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          test -d "DerivedData/Build/Products/Release-iphoneos/Kojam.app"
+
+      - name: Show build errors
+        if: failure()
+        run: grep -E "error:" build.log | head -80 || tail -100 build.log
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R "DerivedData/Build/Products/Release-iphoneos/Kojam.app" Payload/
+          zip -qry Kojam-unsigned.ipa Payload
+          ls -lh Kojam-unsigned.ipa
+
+      - name: Publish IPA as release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: kojam-latest
+          name: Kojam latest IPA
+          prerelease: true
+          make_latest: false
+          files: Kojam/Kojam-unsigned.ipa
+          body: "Unsigned IPA of «کجام؟» (Kojam) built from ${{ github.sha }}. iOS 17+."
