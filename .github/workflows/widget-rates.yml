@@ -1,0 +1,75 @@
+name: widget-rates
+# Publishes rates.json (USD free market, 18k gold gram, Emami coin; Toman) for the «ویجت من» iOS widget.
+# Output: branch `rates` of this public repo →
+#   https://cdn.jsdelivr.net/gh/mehrab3660-prog/Muses@rates/rates.json
+#   https://raw.githubusercontent.com/mehrab3660-prog/Muses/rates/rates.json
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: widget-rates, cancel-in-progress: false }
+jobs:
+  rates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: fetch
+        run: |
+          cat > fetch.py <<'PY'
+          import json, re, sys, time, urllib.request, datetime
+          UA = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)", "Accept": "application/json,*/*"}
+          def get(url):
+              last = None
+              for i in range(3):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=25) as r:
+                          return r.read()
+                  except Exception as e:
+                      last = e; time.sleep(4)
+              raise last
+          def num(s): return float(str(s).replace(",", "")) if s not in (None, "") else None
+          items = {"usd": "price_dollar_rl", "gold18": "geram18", "coin": "sekee", "eur": "price_eur"}
+          out = {"source": "tgju.org", "unit": "toman", "items": {}}
+          data = None
+          for host in ("call1", "call2", "call3", "call4"):
+              try:
+                  data = json.loads(get(f"https://{host}.tgju.org/ajax.json"))["current"]; break
+              except Exception as e:
+                  print("tgju", host, "failed:", e, file=sys.stderr)
+          if not data:
+              sys.exit(1)
+          for key, code in items.items():
+              c = data.get(code)
+              if not c: continue
+              p = num(c.get("p"))
+              if not p: continue
+              d = num(c.get("d")) or 0
+              dt = c.get("dt") or ""
+              sign = 1 if dt == "high" else (-1 if dt == "low" else 0)
+              out["items"][key] = {
+                  "price": round(p / 10),            # rial -> toman
+                  "change": round(sign * d / 10),
+                  "percent": sign * float(c.get("dp") or 0),
+                  "ts": c.get("ts"),                  # Tehran local time
+              }
+          need = ("usd", "gold18")
+          if not all(k in out["items"] for k in need):
+              print("missing items", out, file=sys.stderr); sys.exit(1)
+          out["fetched"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+          ts = [v["ts"] for v in out["items"].values() if v.get("ts")]
+          out["asOf"] = max(ts) if ts else None       # "YYYY-MM-DD HH:MM:SS" Asia/Tehran
+          json.dump(out, open("rates.json", "w"), ensure_ascii=False, indent=1)
+          print(json.dumps(out, ensure_ascii=False, indent=1))
+          PY
+          python3 fetch.py
+      - name: publish to branch rates
+        run: |
+          mkdir pub && cp rates.json pub/ && cd pub
+          git init -q -b rates
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add rates.json && git commit -qm "rates $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" rates
+      - name: purge jsdelivr
+        run: curl -s -m 20 "https://purge.jsdelivr.net/gh/${{ github.repository }}@rates/rates.json" || true
