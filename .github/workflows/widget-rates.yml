@@ -30,7 +30,7 @@ jobs:
                       last = e; time.sleep(4)
               raise last
           def num(s): return float(str(s).replace(",", "")) if s not in (None, "") else None
-          items = {"usd": "price_dollar_rl", "gold18": "geram18", "coin": "sekee", "eur": "price_eur"}
+          items = {"usd": "price_dollar_rl", "gold18": "geram18", "coin": "sekee", "eur": "price_eur", "usdt": "crypto-tether-irr"}
           out = {"source": "tgju.org", "unit": "toman", "items": {}}
           data = None
           for host in ("call1", "call2", "call3", "call4"):
